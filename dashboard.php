@@ -59,6 +59,8 @@ $sql_ganancias = "
          df.subtotal AS subtotal,
          df.mano_de_obra AS mano_obra
      FROM Detalle_Factura df
+     INNER JOIN Facturas f ON f.id_factura = df.id_factura
+     WHERE YEAR(f.fecha) = YEAR(CURDATE())
 ";
 
 $res_ganancias = $conn->query($sql_ganancias);
@@ -112,18 +114,13 @@ $cant_equipos = number_format($cant_equipos);
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
   <!-- Required meta tags -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <title>ProService</title>
-  <style>
-      html {
-          font-size: 125%; /* Increases the default base font size */
-      }
-  </style>
   <!-- plugins:css -->
   <link rel="stylesheet" href="vendors/ti-icons/css/themify-icons.css">
   <link rel="stylesheet" href="vendors/base/vendor.bundle.base.css">
@@ -132,6 +129,7 @@ $cant_equipos = number_format($cant_equipos);
   <!-- End plugin css for this page -->
   <!-- inject:css -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/custom.css">
   <!-- endinject -->
   <link rel="shortcut icon" href="images/favicon.png" />
 </head>
@@ -181,6 +179,7 @@ $cant_equipos = number_format($cant_equipos);
               <i class="ti-user menu-icon"></i>
               <span class="menu-title">Clientes</span>
             </a>
+          </li>
           <li class="nav-item">
               <a class="nav-link" href="proveedores.php">
               <i class="ti-truck menu-icon"></i>
@@ -210,6 +209,7 @@ $cant_equipos = number_format($cant_equipos);
               <i class="ti-bar-chart menu-icon"></i>
               <span class="menu-title">Reportes</span>
             </a>
+          </li>
         </ul>
       </nav>
       <!-- partial -->
@@ -219,67 +219,52 @@ $cant_equipos = number_format($cant_equipos);
             <div class="col-md-12 grid-margin">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
-                  <h4 class="font-weight-bold mb-0">Dashboard</h3>
+                  <h4 class="font-weight-bold mb-0">Dashboard</h4>
                 </div>
+                <a class="btn btn-primary" href="crud_facturas/crear_factura.php">Crear factura</a>
               </div>
             </div>
           </div>
           <div class="row">
-            <div class="col-md-3 grid-margin stretch-card">
+            <div class="col-12 col-sm-6 col-xl-3 grid-margin stretch-card">
               <div class="card">
                 <div class="card-body">
-                  <p class="card-title text-md-center text-xl-left">Ventas</p>
+                  <p class="card-title text-md-center text-xl-left">Ventas <?= date("Y") ?></p>
                   <div class="d-flex flex-wrap justify-content-between justify-content-md-center justify-content-xl-between align-items-center">
-                        <?php if (empty($meses)) { 
-                         echo "<h3 class=mb-0 mb-md-2 mb-xl-0 order-md-1 order-xl-0>0</h3>";
-                      	} else { 
-                         echo "<h3 class=mb-0 mb-md-2 mb-xl-0 order-md-1 order-xl-0>{$total_ventas}C$</h3>";
-						}?>
+                        <h3 class="mb-0">C$ <?= $total_ventas ?></h3>
                     <i class="ti-shopping-cart icon-md text-muted mb-0 mb-md-3 mb-xl-0"></i>
                   </div>  
                 </div>
               </div>
             </div>
-            <div class="col-md-3 grid-margin stretch-card">
+            <div class="col-12 col-sm-6 col-xl-3 grid-margin stretch-card">
               <div class="card">
                 <div class="card-body">
-                  <p class="card-title text-md-center text-xl-left">Ganancias</p>
+                  <p class="card-title text-md-center text-xl-left">Ganancias <?= date("Y") ?></p>
                   <div class="d-flex flex-wrap justify-content-between justify-content-md-center justify-content-xl-between align-items-center">
-                      <?php if (empty($meses)) { 
-                         echo "<h3 class=mb-0 mb-md-2 mb-xl-0 order-md-1 order-xl-0>0</h3>";
-                      	} else { 
-                         echo "<h3 class=mb-0 mb-md-2 mb-xl-0 order-md-1 order-xl-0>{$ganancias}C$</h3>";
-						}?>
+                      <h3 class="mb-0">C$ <?= $ganancias ?></h3>
                     <i class="ti-stats-up icon-md text-muted mb-0 mb-md-3 mb-xl-0"></i>
                   </div>  
                 </div>
               </div>
             </div>
-            <div class="col-md-3 grid-margin stretch-card">
+            <div class="col-12 col-sm-6 col-xl-3 grid-margin stretch-card">
               <div class="card">
                 <div class="card-body">
                   <p class="card-title text-md-center text-xl-left">Clientes</p>
                   <div class="d-flex flex-wrap justify-content-between justify-content-md-center justify-content-xl-between align-items-center">
-                     <?php if (empty($meses)) { 
-                         echo "<h3 class=mb-0 mb-md-2 mb-xl-0 order-md-1 order-xl-0>0</h3>";
-                      	} else { 
-                         echo "<h3 class=mb-0 mb-md-2 mb-xl-0 order-md-1 order-xl-0>{$cant_clientes}</h3>";
-						}?>
+                     <h3 class="mb-0"><?= $cant_clientes ?></h3>
                     <i class="ti-user icon-md text-muted mb-0 mb-md-3 mb-xl-0"></i>
                   </div>  
                 </div>
               </div>
             </div>
-            <div class="col-md-3 grid-margin stretch-card">
+            <div class="col-12 col-sm-6 col-xl-3 grid-margin stretch-card">
               <div class="card">
                 <div class="card-body">
                   <p class="card-title text-md-center text-xl-left">Equipos</p>
                   <div class="d-flex flex-wrap justify-content-between justify-content-md-center justify-content-xl-between align-items-center">
-                    <?php if (empty($meses)) { 
-                         echo "<h3 class=mb-0 mb-md-2 mb-xl-0 order-md-1 order-xl-0>0</h3>";
-                      	} else { 
-                         echo "<h3 class=mb-0 mb-md-2 mb-xl-0 order-md-1 order-xl-0>{$cant_equipos}</h3>";
-						}?>
+                    <h3 class="mb-0"><?= $cant_equipos ?></h3>
                     <i class="ti-desktop icon-md text-muted mb-0 mb-md-3 mb-xl-0"></i>
                   </div>  
                 </div>
@@ -294,7 +279,7 @@ $cant_equipos = number_format($cant_equipos);
                    <?php if (empty($meses)) { ?>
                       <p style="color:red; text-align:center;">No hay facturas para mostrar. Asegúrate de tener facturas con detalles y totales.</p>
                   <?php } else { ?>
-                     <canvas id="barChart" width="800" height="400" style="display: block; height: 193px; width: 645px;" class="chartjs-render-monitor"></canvas>
+                     <canvas id="barChart" width="800" height="400"></canvas>
                   <?php } ?>
                 </div>
                 <div class="card border-right-0 border-left-0 border-bottom-0">
@@ -313,12 +298,13 @@ $cant_equipos = number_format($cant_equipos);
                       SELECT 
                         f.id_factura,
                         f.nombre,
-                        df.total
+                        SUM(df.total) AS total
                       FROM Facturas f
                       INNER JOIN Detalle_Factura df
                       ON f.id_factura = df.id_factura
-                      ORDER BY id_factura 
-                      DESC LIMIT 3"; 
+                      GROUP BY f.id_factura, f.nombre
+                      ORDER BY f.id_factura DESC
+                      LIMIT 5"; 
                       $result = $conn->query($sql);
                       mostrarTabla($result, ['id_factura', 'nombre', 'total']);
                       ?>
@@ -357,22 +343,8 @@ $cant_equipos = number_format($cant_equipos);
               datasets: [{
               label: 'Total de Ventas (C$)',
               data: <?= json_encode($totales) ?>,
-              backgroundColor: [
-                'rgba(255, 99, 132, 0.2)',
-                'rgba(54, 162, 235, 0.2)',
-                'rgba(255, 206, 86, 0.2)',
-                'rgba(75, 192, 192, 0.2)',
-                'rgba(153, 102, 255, 0.2)',
-                'rgba(255, 159, 64, 0.2)'
-              ],
-              borderColor: [
-                'rgba(255,99,132,1)',
-                'rgba(54, 162, 235, 1)',
-                'rgba(255, 206, 86, 1)',
-                'rgba(75, 192, 192, 1)',
-                'rgba(153, 102, 255, 1)',
-                'rgba(255, 159, 64, 1)'
-              ],
+              backgroundColor: 'rgba(37, 99, 235, 0.6)',
+              borderColor: '#2563eb',
               borderWidth: 1,
               fill: false
             }]
@@ -381,7 +353,7 @@ $cant_equipos = number_format($cant_equipos);
                 scales: {
                     yAxes: [{
                     ticks: {
-                        beginAtZero: false
+                        beginAtZero: true
                     }
                     }]
                 },
@@ -396,4 +368,3 @@ $cant_equipos = number_format($cant_equipos);
 </body>
 
 </html>
-
