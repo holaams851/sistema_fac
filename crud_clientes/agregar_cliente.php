@@ -28,11 +28,6 @@ $totales = [];
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <title>ProService</title>
-  <style>
-      html {
-          font-size: 125%; /* Increases the default base font size */
-      }
-  </style>
   <!-- plugins:css -->
   <link rel="stylesheet" href="../vendors/ti-icons/css/themify-icons.css">
   <link rel="stylesheet" href="../vendors/base/vendor.bundle.base.css">
@@ -41,6 +36,8 @@ $totales = [];
   <!-- End plugin css for this page -->
   <!-- inject:css -->
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/custom.css">
   <!-- endinject -->
   <link rel="shortcut icon" href="../images/favicon.png"/>
 </head>
@@ -90,6 +87,7 @@ $totales = [];
               <i class="ti-user menu-icon"></i>
               <span class="menu-title">Clientes</span>
             </a>
+          </li>
           <li class="nav-item">
               <a class="nav-link" href="../proveedores.php">
               <i class="ti-truck menu-icon"></i>
@@ -119,6 +117,7 @@ $totales = [];
               <i class="ti-bar-chart menu-icon"></i>
               <span class="menu-title">Reportes</span>
             </a>
+          </li>
         </ul>
       </nav>
       <!-- partial -->

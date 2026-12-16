@@ -49,67 +49,40 @@ try {
 
 
 // 5. Insertar Detalle de Factura
-if (!empty($_POST['equipos']['id']) && !empty($_POST['descripciones']['descripcion'])) {
-    $ids = $_POST['equipos']['id'];
-    $nombres= $_POST['equipos']['nombre'];
-    $cantidades = $_POST['equipos']['cantidad'];
-    $precios = $_POST['equipos']['precio'];
-    $subtotales = $_POST['equipos']['subtotal'];
-    $descripciones = $_POST['descripciones']['descripcion'];
-    $manos_de_obra = $_POST['descripciones']['mano_de_obra'];
+// Equipos y servicios se leen por separado para que ninguno dependa del otro
+$lineas = [];
+foreach ($_POST['equipos']['id'] ?? [] as $i => $id) {
+    if ((int)$id <= 0) continue;
+    $lineas[] = [
+        'id_equipo' => (int)$id,
+        'nombre' => $conn->real_escape_string($_POST['equipos']['nombre'][$i] ?? ''),
+        'cantidad' => (float)($_POST['equipos']['cantidad'][$i] ?? 0),
+        'precio' => (float)($_POST['equipos']['precio'][$i] ?? 0),
+        'subtotal' => (float)($_POST['equipos']['subtotal'][$i] ?? 0),
+        'mano_de_obra' => 0.0,
+        'descripcion' => '-',
+    ];
+}
 
+$n = 0;
+foreach ($_POST['descripciones']['descripcion'] ?? [] as $i => $texto) {
+    $texto = trim($texto);
+    $mano = (float)($_POST['descripciones']['mano_de_obra'][$i] ?? 0);
+    if ($texto === '' && $mano == 0) continue;
 
-    for ($i = 0; $i < count($ids); $i++) {
-        $id_equipo = (int)$ids[$i];
-        $nombre = $conn->real_escape_string($nombres[$i]);
-        $cantidad = (float)$cantidades[$i];
-        $precio = (float)$precios[$i];
-        $subtotal = (float)$subtotales[$i];
-        $descripcion= $conn->real_escape_string($descripciones[$i]);
-        $mano_de_obra = isset($manos_de_obra[$i]) ? (float)$manos_de_obra[$i] : 0.0;
-
-        $descripcion = !empty($descripcion) ? $descripcion : '-';
-
-        if ($id_equipo > 0) {
-            $sql_detalle = "INSERT INTO Detalle_Factura (id_factura, cantidad, precio_unitario, id_equipo, nombre_equipo, subtotal, mano_de_obra, descripcion)
-                             VALUES ('$id_factura', '$cantidad', '$precio', '$id_equipo', '$nombre', '$subtotal', '$mano_de_obra', '$descripcion')";
-            $conn->query($sql_detalle);
-        }
+    // Usa la línea de un equipo si queda alguna libre; si no, crea una propia
+    if (!isset($lineas[$n])) {
+        $lineas[$n] = ['id_equipo' => 'NULL', 'nombre' => '-', 'cantidad' => 0,
+                       'precio' => 0, 'subtotal' => 0];
     }
-} else if (!empty($_POST['descripciones']['descripcion'])) {
-    $descripciones = $_POST['descripciones']['descripcion'];
-    $manos_de_obra = $_POST['descripciones']['mano_de_obra'];
+    $lineas[$n]['mano_de_obra'] = $mano;
+    $lineas[$n]['descripcion'] = $texto === '' ? 'Mano de obra' : $conn->real_escape_string($texto);
+    $n++;
+}
 
-    for ($i = 0; $i < count($descripciones); $i++) {
-        $descripcion = $conn->real_escape_string($descripciones[$i]);
-        $mano_de_obra = isset($manos_de_obra[$i]) ? (float)$manos_de_obra[$i] : 0.0;
-
-        if (!empty($descripcion)) {
-            $sql_detalle = "INSERT INTO Detalle_Factura (id_factura, cantidad, precio_unitario, id_equipo, nombre_equipo, subtotal, mano_de_obra, descripcion)
-                             VALUES ('$id_factura', 0, 0, NULL, '-', 0, '$mano_de_obra', '$descripcion')";
-            $conn->query($sql_detalle);
-        }
-    }
-} else if (!empty($_POST['equipos']['id'])) {
-    $ids = $_POST['equipos']['id'];
-    $nombres= $_POST['equipos']['nombre'];
-    $cantidades = $_POST['equipos']['cantidad'];
-    $precios = $_POST['equipos']['precio'];
-    $subtotales = $_POST['equipos']['subtotal'];
-
-    for ($i = 0; $i < count($ids); $i++) {
-        $id_equipo = (int)$ids[$i];
-        $nombre = $conn->real_escape_string($nombres[$i]);
-        $cantidad = (float)$cantidades[$i];
-        $precio = (float)$precios[$i];
-        $subtotal = (float)$subtotales[$i];
-
-        if ($id_equipo > 0) {
-            $sql_detalle = "INSERT INTO Detalle_Factura (id_factura, cantidad, precio_unitario, id_equipo, nombre_equipo, subtotal, mano_de_obra, descripcion)
-                             VALUES ('$id_factura', '$cantidad', '$precio', '$id_equipo', '$nombre', '$subtotal', 0, '-')";
-            $conn->query($sql_detalle);
-        }
-    }
+foreach ($lineas as $l) {
+    $conn->query("INSERT INTO Detalle_Factura (id_factura, cantidad, precio_unitario, id_equipo, nombre_equipo, subtotal, mano_de_obra, descripcion)
+                  VALUES ('$id_factura', '{$l['cantidad']}', '{$l['precio']}', {$l['id_equipo']}, '{$l['nombre']}', '{$l['subtotal']}', '{$l['mano_de_obra']}', '{$l['descripcion']}')");
 }
 
 $conn->query("UPDATE Detalle_Factura SET total = $total WHERE id_factura = '$id_factura'");

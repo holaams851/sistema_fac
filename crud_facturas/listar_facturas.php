@@ -15,43 +15,110 @@ $totales = [];
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <title>Listado de Facturas</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.4.1/dist/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
-    <link href="../dashboard.css?v=7" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>ProService</title>
+  <!-- plugins:css -->
+  <link rel="stylesheet" href="../vendors/ti-icons/css/themify-icons.css">
+  <link rel="stylesheet" href="../vendors/base/vendor.bundle.base.css">
+  <!-- endinject -->
+  <!-- plugin css for this page -->
+  <!-- End plugin css for this page -->
+  <!-- inject:css -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/custom.css">
+  <!-- endinject -->
+  <link rel="shortcut icon" href="../images/favicon.png"/>
 </head>
 <body>
-<div class="container-fluid">
-    <div class="row">
-
-        <nav class="sidebar"> 
-            <div class="sidebar-sticky">
-                <a class="sidebar-title" href="../dashboard.php">ProService</a> 
-                <ul class="nav flex-column">
-                    <li class="nav-item"><a class="nav-link" href="../dashboard.php"><span data-feather="home"></span> Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link" href="../clientes.php"><span data-feather="users"></span> Clientes</a></li>
-                    <li class="nav-item"><a class="nav-link" href="../proveedores.php"><span data-feather="truck"></span> Proveedores</a></li>
-                    <li class="nav-item"><a class="nav-link" href="../equipos.php"><span data-feather="shopping-cart"></span> Equipos</a></li>
-                    <li class="nav-item"><a class="nav-link" href="crear_factura.php"><span data-feather="plus-circle"></span> Crear Factura</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="listar_facturas.php"><span data-feather="file"></span> Facturas <span class="sr-only">(current)</span></a></li>
-                    <li class="nav-item"><a class="nav-link" href="../reportes.php"><span data-feather="bar-chart-2"></span> Reportes</a></li>
-                </ul>
+  <div class="container-scroller">
+    <!-- partial:partials/_navbar.html -->
+    <nav class="navbar col-lg-12 col-12 p-0 fixed-top d-flex flex-row">
+      <div class="text-center navbar-brand-wrapper d-flex align-items-center justify-content-center">
+        <a class="navbar-brand brand-logo me-5" href="../dashboard.php"><img src="../logoCut.png" class="me-5" alt="logo"></a>
+        <a class="navbar-brand brand-logo-mini" href="../dashboard.php"><img src="../logo.png" class="me-2" alt="logo"></a>
+      </div>
+      <div class="navbar-menu-wrapper d-flex align-items-center justify-content-end">
+        <button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize">
+          <span class="ti-view-list"></span>
+        </button>
+        <ul class="navbar-nav navbar-nav-right">
+          <li class="nav-item nav-profile dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" id="profileDropdown">
+              <img src="../user.png" alt="profile"/>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right navbar-dropdown" aria-labelledby="profileDropdown">
+              <a class="dropdown-item" href="../index.php">
+                <i class="ti-power-off text-primary"></i>
+                Cerrar Sesión
+              </a>
             </div>
-        </nav>
-
-        <main role="main" class="main-content px-4"> 
-            
-            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
-                <h1 class="h2">Listado de Facturas</h1>
-                <div class="profile-area">
-                    <span class="user-name">Admin</span>
-                    <img src="../logo.png" alt="Foto de Perfil" class="profile-pic"> 
-                </div>
-            </div>
-
-            <a href="crear_factura.php" class="btn btn-success mb-3">Nueva Factura</a>
-            
-            <table class="table table-striped mt-3">
+          </li>
+        </ul>
+        <button class="navbar-toggler navbar-toggler-right d-lg-none align-self-center" type="button" data-toggle="offcanvas">
+          <span class="ti-view-list"></span>
+        </button>
+      </div>
+    </nav>
+    <!-- partial -->
+    <div class="container-fluid page-body-wrapper">
+      <!-- partial:partials/_sidebar.html -->
+      <nav class="sidebar sidebar-offcanvas" id="sidebar">
+        <ul class="nav">
+          <li class="nav-item">
+            <a class="nav-link" href="../dashboard.php">
+              <i class="ti-home menu-icon"></i>
+              <span class="menu-title">Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+             <a class="nav-link" href="../clientes.php">
+              <i class="ti-user menu-icon"></i>
+              <span class="menu-title">Clientes</span>
+            </a>
+          </li>
+          <li class="nav-item">
+              <a class="nav-link" href="../proveedores.php">
+              <i class="ti-truck menu-icon"></i>
+              <span class="menu-title">Proveedores</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="../equipos.php">
+              <i class="ti-desktop menu-icon"></i>
+              <span class="menu-title">Equipos</span>
+            </a>
+          </li>
+          <li class="nav-item">
+              <a class="nav-link" href="../crud_facturas/crear_factura.php">
+              <i class="ti-pencil-alt menu-icon"></i>
+              <span class="menu-title">Crear Factura</span>
+            </a>
+          </li>
+          <li class="nav-item">
+              <a class="nav-link" href="../ver_todas_facturas.php">
+              <i class="ti-file menu-icon"></i>
+              <span class="menu-title">Facturas</span>
+            </a>
+          </li>
+          <li class="nav-item">
+              <a class="nav-link" href="../reportes.php">
+              <i class="ti-bar-chart menu-icon"></i>
+              <span class="menu-title">Reportes</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <!-- partial -->
+   <div class="main-panel">
+        <div class="content-wrapper">
+<div class="d-flex justify-content-between align-items-center mb-3">
+<h4 class="font-weight-bold mb-0">Listado de Facturas</h4>
+<a href="crear_factura.php" class="btn btn-primary">Nueva Factura</a>
+</div>
+<div class="card"><div class="card-body"><div class="table-responsive">
+<table class="table table-striped mt-3">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -76,12 +143,14 @@ $totales = [];
                 <?php } ?>
                 </tbody>
             </table>
-        </main>
-    </div>
+</div></div></div>
 </div>
-<script src="https://unpkg.com/feather-icons/dist/feather.min.js"></script>
-<script>
-    feather.replace();
-</script>
+</div>
+</div>
+</div>
+  <script src="../vendors/base/vendor.bundle.base.js"></script>
+  <script src="../js/off-canvas.js"></script>
+  <script src="../js/hoverable-collapse.js"></script>
+  <script src="../js/template.js"></script>
 </body>
 </html>

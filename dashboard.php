@@ -8,7 +8,11 @@ $sql_mes = "
         MONTH(f.fecha) AS mes,
         SUM(d.total) AS total_ventas
     FROM Facturas f
-    INNER JOIN Detalle_Factura d ON f.id_factura = d.id_factura
+    INNER JOIN (
+        SELECT id_factura, MAX(total) AS total
+        FROM Detalle_Factura
+        GROUP BY id_factura
+    ) d ON f.id_factura = d.id_factura
     WHERE YEAR(f.fecha) = YEAR(CURDATE())
     GROUP BY MONTH(f.fecha)
     ORDER BY mes ASC
@@ -129,6 +133,7 @@ $cant_equipos = number_format($cant_equipos);
   <!-- End plugin css for this page -->
   <!-- inject:css -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="css/custom.css">
   <!-- endinject -->
   <link rel="shortcut icon" href="images/favicon.png" />
@@ -220,6 +225,7 @@ $cant_equipos = number_format($cant_equipos);
               <div class="d-flex justify-content-between align-items-center">
                 <div>
                   <h4 class="font-weight-bold mb-0">Dashboard</h4>
+                  <p class="subtitulo">Resumen de tu negocio al <?= date("d/m/Y") ?></p>
                 </div>
                 <a class="btn btn-primary" href="crud_facturas/crear_factura.php">Crear factura</a>
               </div>
@@ -227,7 +233,7 @@ $cant_equipos = number_format($cant_equipos);
           </div>
           <div class="row">
             <div class="col-12 col-sm-6 col-xl-3 grid-margin stretch-card">
-              <div class="card">
+              <div class="card stat stat-main">
                 <div class="card-body">
                   <p class="card-title text-md-center text-xl-left">Ventas <?= date("Y") ?></p>
                   <div class="d-flex flex-wrap justify-content-between justify-content-md-center justify-content-xl-between align-items-center">
@@ -238,7 +244,7 @@ $cant_equipos = number_format($cant_equipos);
               </div>
             </div>
             <div class="col-12 col-sm-6 col-xl-3 grid-margin stretch-card">
-              <div class="card">
+              <div class="card stat stat-green">
                 <div class="card-body">
                   <p class="card-title text-md-center text-xl-left">Ganancias <?= date("Y") ?></p>
                   <div class="d-flex flex-wrap justify-content-between justify-content-md-center justify-content-xl-between align-items-center">
@@ -249,7 +255,7 @@ $cant_equipos = number_format($cant_equipos);
               </div>
             </div>
             <div class="col-12 col-sm-6 col-xl-3 grid-margin stretch-card">
-              <div class="card">
+              <div class="card stat stat-amber">
                 <div class="card-body">
                   <p class="card-title text-md-center text-xl-left">Clientes</p>
                   <div class="d-flex flex-wrap justify-content-between justify-content-md-center justify-content-xl-between align-items-center">
@@ -260,7 +266,7 @@ $cant_equipos = number_format($cant_equipos);
               </div>
             </div>
             <div class="col-12 col-sm-6 col-xl-3 grid-margin stretch-card">
-              <div class="card">
+              <div class="card stat stat-violet">
                 <div class="card-body">
                   <p class="card-title text-md-center text-xl-left">Equipos</p>
                   <div class="d-flex flex-wrap justify-content-between justify-content-md-center justify-content-xl-between align-items-center">
@@ -298,7 +304,7 @@ $cant_equipos = number_format($cant_equipos);
                       SELECT 
                         f.id_factura,
                         f.nombre,
-                        SUM(df.total) AS total
+                        MAX(df.total) AS total
                       FROM Facturas f
                       INNER JOIN Detalle_Factura df
                       ON f.id_factura = df.id_factura
@@ -343,7 +349,9 @@ $cant_equipos = number_format($cant_equipos);
               datasets: [{
               label: 'Total de Ventas (C$)',
               data: <?= json_encode($totales) ?>,
-              backgroundColor: 'rgba(37, 99, 235, 0.6)',
+              backgroundColor: '#2563eb',
+              hoverBackgroundColor: '#14233b',
+              maxBarThickness: 48,
               borderColor: '#2563eb',
               borderWidth: 1,
               fill: false
@@ -351,11 +359,19 @@ $cant_equipos = number_format($cant_equipos);
         },
           options:  {
                 scales: {
+                    xAxes: [{ gridLines: { display: false } }],
                     yAxes: [{
-                    ticks: {
-                        beginAtZero: true
-                    }
+                        gridLines: { color: '#eef1f6', drawBorder: false },
+                        ticks: {
+                            beginAtZero: true,
+                            callback: function (v) { return 'C$ ' + v.toLocaleString('en-US'); }
+                        }
                     }]
+                },
+                tooltips: {
+                    callbacks: {
+                        label: function (t) { return 'C$ ' + Number(t.yLabel).toLocaleString('en-US'); }
+                    }
                 },
                 legend: {
                     display: false,
@@ -368,3 +384,4 @@ $cant_equipos = number_format($cant_equipos);
 </body>
 
 </html>
+

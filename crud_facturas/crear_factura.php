@@ -38,9 +38,6 @@ if($number < 10){
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <title>ProService</title>
   <style>
-      html {
-          font-size: 125%; /* Increases the default base font size */
-      }
 
       #topDiv {
           display: flex;
@@ -57,6 +54,8 @@ if($number < 10){
   <!-- End plugin css for this page -->
   <!-- inject:css -->
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/custom.css">
   <!-- endinject -->
   <link rel="shortcut icon" href="../images/favicon.png" />
 </head>
@@ -106,6 +105,7 @@ if($number < 10){
               <i class="ti-user menu-icon"></i>
               <span class="menu-title">Clientes</span>
             </a>
+          </li>
           <li class="nav-item">
               <a class="nav-link" href="../proveedores.php">
               <i class="ti-truck menu-icon"></i>
@@ -135,6 +135,7 @@ if($number < 10){
               <i class="ti-bar-chart menu-icon"></i>
               <span class="menu-title">Reportes</span>
             </a>
+          </li>
         </ul>
       </nav>
       <!-- partial -->
@@ -287,6 +288,18 @@ if($number < 10){
     feather.replace();
 
     $(document).ready(function() {
+// No guardar si un equipo escrito no se eligió de la lista
+$("form").on("submit", function(e) {
+    const falta = $(".equipo").filter(function() {
+        return $(this).val().trim() !== "" && !$(this).closest("tr").find(".id_item").val();
+    });
+    if (falta.length) {
+        e.preventDefault();
+        alert("Elija de la lista de sugerencias: " + falta.first().val());
+        falta.first().focus();
+    }
+});
+
         // ... (Tu código JavaScript para la factura se mantiene igual)
         let caracteres = 0;
         let equipos = 0;

@@ -4,14 +4,15 @@ include 'conexion.php';
 // Ventas por dia
 $sql_dia = "
      SELECT 
-         f.fecha AS fecha,
-         d.nombre_equipo, 
-         d.descripcion, 
-         d.total AS total
+         f.id_factura,
+         GROUP_CONCAT(NULLIF(d.nombre_equipo, '-') SEPARATOR ', ') AS nombre_equipo,
+         GROUP_CONCAT(NULLIF(d.descripcion, '-') SEPARATOR ', ') AS descripcion,
+         MAX(d.total) AS total
      FROM Facturas f
      INNER JOIN Detalle_Factura d ON f.id_factura = d.id_factura
-     WHERE fecha = CURDATE()
-     ORDER BY total DESC;
+     WHERE f.fecha = CURDATE()
+     GROUP BY f.id_factura
+     ORDER BY total DESC
 ";
 $res_dia = $conn->query($sql_dia);
 
@@ -21,7 +22,11 @@ $sql_mes = "
          MONTH(f.fecha) AS mes,
          SUM(d.total) AS total_ventas
      FROM Facturas f
-     INNER JOIN Detalle_Factura d ON f.id_factura = d.id_factura
+     INNER JOIN (
+        SELECT id_factura, MAX(total) AS total
+        FROM Detalle_Factura
+        GROUP BY id_factura
+    ) d ON f.id_factura = d.id_factura
      GROUP BY MONTH(f.fecha)
      ORDER BY mes ASC     
 ";
@@ -138,7 +143,11 @@ $sql_cliente = "
         f.nombre,
         SUM(d.total) AS total_gastado
     FROM Facturas f
-    INNER JOIN Detalle_Factura d ON f.id_factura = d.id_factura
+    INNER JOIN (
+        SELECT id_factura, MAX(total) AS total
+        FROM Detalle_Factura
+        GROUP BY id_factura
+    ) d ON f.id_factura = d.id_factura
     GROUP BY f.nombre
     ORDER BY total_gastado DESC
 ";
@@ -149,18 +158,13 @@ $meses_dummy = $meses;
 $totales_dummy = $totales;
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
   <!-- Required meta tags -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <title>ProService</title>
-  <style>
-      html {
-          font-size: 125%; /* Increases the default base font size */
-      }
-  </style>
   <!-- plugins:css -->
   <link rel="stylesheet" href="vendors/ti-icons/css/themify-icons.css">
   <link rel="stylesheet" href="vendors/base/vendor.bundle.base.css">
@@ -169,6 +173,8 @@ $totales_dummy = $totales;
   <!-- End plugin css for this page -->
   <!-- inject:css -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/custom.css">
   <!-- endinject -->
   <link rel="shortcut icon" href="images/favicon.png" />
 </head>
@@ -218,6 +224,7 @@ $totales_dummy = $totales;
               <i class="ti-user menu-icon"></i>
               <span class="menu-title">Clientes</span>
             </a>
+          </li>
           <li class="nav-item">
               <a class="nav-link" href="proveedores.php">
               <i class="ti-truck menu-icon"></i>
@@ -247,6 +254,7 @@ $totales_dummy = $totales;
               <i class="ti-bar-chart menu-icon"></i>
               <span class="menu-title">Reportes</span>
             </a>
+          </li>
         </ul>
       </nav>
       <!-- partial -->
@@ -256,7 +264,7 @@ $totales_dummy = $totales;
             <div class="col-md-12 grid-margin">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
-                  <h4 class="font-weight-bold mb-0">Reportes</h3>
+                  <h4 class="font-weight-bold mb-0">Reportes</h4>
                 </div>
               </div>
             </div>
@@ -269,7 +277,7 @@ $totales_dummy = $totales;
                    <?php if (empty($meses)) { ?>
                       <p style="color:red; text-align:center;">No hay facturas para mostrar. Asegúrate de tener facturas con detalles y totales.</p>
                   <?php } else { ?>
-                     <canvas id="barChart" width="800" height="400" style="display: block; height: 193px; width: 645px;" class="chartjs-render-monitor"></canvas>
+                     <canvas id="barChart" width="800" height="400"></canvas>
                   <?php } ?>
                   </div>
                 </div>
@@ -291,8 +299,8 @@ $totales_dummy = $totales;
                         <tbody>
                         <?php while ($row = $res_dia->fetch_assoc()) { ?>
                             <tr>
-                                <td><?= htmlspecialchars($row['nombre_equipo']) ?></td>
-                                <td><?= htmlspecialchars($row['descripcion']) ?></td>
+                                <td><?= htmlspecialchars($row['nombre_equipo'] ?? '-') ?></td>
+                                <td><?= htmlspecialchars($row['descripcion'] ?? '-') ?></td>
                                 <td><?= number_format($row['total'], 2) ?></td>
                             </tr>
                         <?php } ?>
@@ -385,33 +393,29 @@ $totales_dummy = $totales;
               datasets: [{
               label: 'Total de Ventas (C$)',
               data: <?= json_encode($totales) ?>,
-              backgroundColor: [
-                'rgba(255, 99, 132, 0.2)',
-                'rgba(54, 162, 235, 0.2)',
-                'rgba(255, 206, 86, 0.2)',
-                'rgba(75, 192, 192, 0.2)',
-                'rgba(153, 102, 255, 0.2)',
-                'rgba(255, 159, 64, 0.2)'
-              ],
-              borderColor: [
-                'rgba(255,99,132,1)',
-                'rgba(54, 162, 235, 1)',
-                'rgba(255, 206, 86, 1)',
-                'rgba(75, 192, 192, 1)',
-                'rgba(153, 102, 255, 1)',
-                'rgba(255, 159, 64, 1)'
-              ],
+              backgroundColor: '#2563eb',
+              hoverBackgroundColor: '#14233b',
+              maxBarThickness: 48,
+              borderColor: '#2563eb',
               borderWidth: 1,
               fill: false
             }]
         },
           options:  {
                 scales: {
+                    xAxes: [{ gridLines: { display: false } }],
                     yAxes: [{
-                    ticks: {
-                        beginAtZero: false
-                    }
+                        gridLines: { color: '#eef1f6', drawBorder: false },
+                        ticks: {
+                            beginAtZero: true,
+                            callback: function (v) { return 'C$ ' + v.toLocaleString('en-US'); }
+                        }
                     }]
+                },
+                tooltips: {
+                    callbacks: {
+                        label: function (t) { return 'C$ ' + Number(t.yLabel).toLocaleString('en-US'); }
+                    }
                 },
                 legend: {
                     display: false,

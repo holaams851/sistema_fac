@@ -14,18 +14,16 @@ $totales = [];
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <title>ProService</title>
-  <style>
-      html {
-          font-size: 125%; /* Increases the default base font size */
-      }
-  </style>
   <!-- plugins:css -->
   <link rel="stylesheet" href="vendors/ti-icons/css/themify-icons.css">
+  <link rel="stylesheet" href="vendors/base/vendor.bundle.base.css">
   <!-- endinject -->
   <!-- plugin css for this page -->
   <!-- End plugin css for this page -->
   <!-- inject:css -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/custom.css">
   <!-- endinject -->
   <link rel="shortcut icon" href="images/favicon.png" />
 </head>
@@ -75,6 +73,7 @@ $totales = [];
               <i class="ti-user menu-icon"></i>
               <span class="menu-title">Clientes</span>
             </a>
+          </li>
           <li class="nav-item">
               <a class="nav-link" href="proveedores.php">
               <i class="ti-truck menu-icon"></i>
@@ -104,6 +103,7 @@ $totales = [];
               <i class="ti-bar-chart menu-icon"></i>
               <span class="menu-title">Reportes</span>
             </a>
+          </li>
         </ul>
       </nav>
       <!-- partial -->
@@ -216,6 +216,7 @@ $totales = [];
                                   </tr>
                                   <?php endforeach; ?>
                               </tbody>
+                          </table>
                           <?php endif; ?>
                           <?php if (!empty($manoObra)): ?>
                             <table class="table table-bordered">
@@ -233,14 +234,9 @@ $totales = [];
                                     </tr>
                                     <?php endforeach; ?>
                                 </tbody>
-                            <?php endif; ?>
-                            <tfoot>
-                                <tr >
-                                    <th colspan="3" class="text-end">Total:</th>
-                                    <th>C$<?= number_format($factura['total'], 2) ?></th>
-                                </tr>
-                            </tfoot>
-                        </table>
+</table>
+<?php endif; ?>
+<p class="total-factura">Total: C$<?= number_format($factura['total'], 2) ?></p>
                         <a class="btn btn-warning" href="export_pdf_2.php?id=<?= $factura['id_factura'] ?>" target="_blank">
                                 Vista Previa Formato
                         </a>
@@ -280,17 +276,17 @@ $totales = [];
   </div>
   <!-- container-scroller -->
    <!-- plugins:js -->
-  <script src="../vendors/base/vendor.bundle.base.js"></script>
+  <script src="vendors/base/vendor.bundle.base.js"></script>
   <!-- endinject -->
   <!-- Plugin js for this page-->
-  <script src="../vendors/chart.js/Chart.min.js"></script>
-  <script src="../js/jquery.cookie.js" type="text/javascript"></script>
+  <script src="vendors/chart.js/Chart.min.js"></script>
+  <script src="js/jquery.cookie.js" type="text/javascript"></script>
   <!-- End plugin js for this page-->
   <!-- inject:js -->
-  <script src="../js/off-canvas.js"></script>
-  <script src="../js/hoverable-collapse.js"></script>
-  <script src="../js/template.js"></script>
-  <script src="../js/todolist.js"></script>
+  <script src="js/off-canvas.js"></script>
+  <script src="js/hoverable-collapse.js"></script>
+  <script src="js/template.js"></script>
+  <script src="js/todolist.js"></script>
   <!-- endinject -->
 </body>
 </html>
